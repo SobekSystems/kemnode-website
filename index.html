@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="Kemnode — Electrical Systems Field Survey Platform by Sobek Systems LLC. Collect, model, and export electrical topology data with Scutrace. Pipeline your data to ETAP with Iteruflo."/>
+<meta name="keywords" content="electrical survey, ETAP, arc flash, power systems, field data collection, one-line diagram, Sobek Systems"/>
+<title>Kemnode · Electrical Systems Field Survey Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Outfit:wght@300;400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── TOKENS ── */
+:root {
+  --navy:    #0a0e1a;
+  --navy2:   #0e1525;
+  --navy3:   #131c30;
+  --navy4:   #1a2540;
+  --lapis:   #1b3a6b;
+  --lapis2:  #1e4d8c;
+  --gold:    #c9a84c;
+  --gold2:   #e8c97a;
+  --gold3:   #f5e0a0;
+  --white:   #f0eee8;
+  --muted:   #7a8aaa;
+  --dim:     #2a3550;
+  --border:  #1e2d4a;
+  --cinzel:  'Cinzel', serif;
+  --body:    'Outfit', sans-serif;
+  --mono:    'Fira Code', monospace;
+}
+
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--navy);
+  color: var(--white);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── NOISE TEXTURE ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 48px;
+  background: rgba(10,14,26,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(201,168,76,0.15);
+}
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+.nav-logo-mark {
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--gold);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  background: var(--navy3);
+}
+.nav-logo-text {
+  font-family: var(--cinzel);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gold2);
+  letter-spacing: 2px;
+}
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--gold2); }
+.nav-cta {
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  padding: 8px 20px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.nav-cta:hover { background: var(--gold); color: var(--navy); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+  position: relative;
+  overflow: hidden;
+}
+/* Egyptian grid background */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+/* Radial glow */
+.hero-glow {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 700px; height: 700px;
+  background: radial-gradient(ellipse, rgba(27,58,107,0.5) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 1;
+  animation: fadeup 0.8s ease both;
+}
+.hero-title {
+  font-family: var(--cinzel);
+  font-size: clamp(48px, 8vw, 96px);
+  font-weight: 700;
+  line-height: 1.0;
+  color: var(--white);
+  position: relative;
+  z-index: 1;
+  animation: fadeup 0.8s 0.15s ease both;
+}
+.hero-title span { color: var(--gold2); }
+.hero-sub {
+  font-size: clamp(16px, 2vw, 20px);
+  color: var(--muted);
+  max-width: 560px;
+  margin: 24px auto 0;
+  font-weight: 300;
+  line-height: 1.7;
+  position: relative;
+  z-index: 1;
+  animation: fadeup 0.8s 0.3s ease both;
+}
+.hero-badges {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 40px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+  animation: fadeup 0.8s 0.45s ease both;
+}
+.badge {
+  background: var(--navy3);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 6px 14px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.5px;
+}
+.badge.gold { border-color: rgba(201,168,76,0.4); color: var(--gold); }
+.hero-btns {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  margin-top: 44px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+  animation: fadeup 0.8s 0.6s ease both;
+}
+.btn-primary {
+  background: var(--gold);
+  color: var(--navy);
+  border: none;
+  padding: 14px 32px;
+  font-family: var(--cinzel);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.2s;
+}
+.btn-primary:hover { background: var(--gold2); transform: translateY(-1px); }
+.btn-outline {
+  background: transparent;
+  color: var(--white);
+  border: 1px solid var(--dim);
+  padding: 14px 32px;
+  font-family: var(--cinzel);
+  font-size: 13px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.2s;
+}
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+/* Scroll indicator */
+.scroll-hint {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  z-index: 1;
+  animation: fadeup 1s 1.2s ease both;
+}
+.scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(var(--gold), transparent);
+  animation: scrollpulse 2s infinite;
+}
+
+/* ── SECTION BASE ── */
+section { padding: 100px 24px; position: relative; z-index: 1; }
+.container { max-width: 1100px; margin: 0 auto; }
+.section-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--gold);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-label::before {
+  content: '';
+  display: block;
+  width: 32px;
+  height: 1px;
+  background: var(--gold);
+}
+.section-title {
+  font-family: var(--cinzel);
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+.section-title span { color: var(--gold2); }
+.section-body {
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 600px;
+}
+
+/* ── PLATFORM OVERVIEW ── */
+.platform-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 2px;
+  margin-top: 60px;
+  background: var(--border);
+}
+.platform-card {
+  background: var(--navy2);
+  padding: 40px 36px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.3s;
+}
+.platform-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  transform: scaleX(0);
+  transition: transform 0.4s;
+}
+.platform-card:hover { background: var(--navy3); }
+.platform-card:hover::before { transform: scaleX(1); }
+.card-number {
+  font-family: var(--cinzel);
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  opacity: 0.7;
+}
+.card-icon { font-size: 32px; margin-bottom: 16px; display: block; }
+.card-name {
+  font-family: var(--cinzel);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--gold2);
+  margin-bottom: 12px;
+}
+.card-tagline {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--gold);
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+  opacity: 0.8;
+}
+.card-desc {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.card-status {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 3px 10px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+.status-live { background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3); color: #34d399; }
+.status-soon { background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.3); color: var(--gold); }
+.status-future { background: rgba(122,138,170,0.1); border: 1px solid rgba(122,138,170,0.2); color: var(--muted); }
+
+/* ── SCUTRACE WALKTHROUGH ── */
+.scutrace-section { background: var(--navy2); }
+.steps-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 60px;
+  position: relative;
+}
+.steps-wrap::before {
+  content: '';
+  position: absolute;
+  left: 28px;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(var(--gold), var(--lapis), transparent);
+}
+.step {
+  display: flex;
+  gap: 32px;
+  padding: 0 0 52px 0;
+  position: relative;
+}
+.step-num {
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--gold);
+  background: var(--navy);
+  display: grid;
+  place-items: center;
+  font-family: var(--cinzel);
+  font-size: 18px;
+  color: var(--gold);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.step-content { padding-top: 12px; }
+.step-title {
+  font-family: var(--cinzel);
+  font-size: 20px;
+  color: var(--white);
+  margin-bottom: 8px;
+}
+.step-desc {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 540px;
+}
+.step-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.step-tag {
+  background: var(--navy3);
+  border: 1px solid var(--border);
+  color: var(--gold);
+  padding: 3px 10px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.5px;
+}
+
+/* ── ITERUFLO PIPELINE ── */
+.pipeline-wrap {
+  margin-top: 60px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.pipe-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 140px;
+  padding: 28px 16px;
+  background: var(--navy3);
+  border: 1px solid var(--border);
+  position: relative;
+  text-align: center;
+  flex-shrink: 0;
+  transition: border-color 0.2s;
+}
+.pipe-node:hover { border-color: var(--gold); }
+.pipe-node.highlight { border-color: rgba(201,168,76,0.5); background: var(--navy4); }
+.pipe-icon { font-size: 28px; }
+.pipe-label {
+  font-family: var(--cinzel);
+  font-size: 13px;
+  color: var(--gold2);
+  font-weight: 600;
+}
+.pipe-sublabel {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  line-height: 1.5;
+}
+.pipe-arrow {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  flex-shrink: 0;
+}
+.pipe-arrow-line {
+  width: 40px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), var(--lapis2));
+  position: relative;
+}
+.pipe-arrow-line::after {
+  content: '▶';
+  position: absolute;
+  right: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gold);
+  font-size: 10px;
+}
+
+/* ── USE CASES ── */
+.usecases-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin-top: 60px;
+  background: var(--border);
+}
+.usecase-card {
+  background: var(--navy2);
+  padding: 36px;
+  transition: background 0.2s;
+}
+.usecase-card:hover { background: var(--navy3); }
+.uc-icon {
+  font-size: 28px;
+  margin-bottom: 14px;
+  display: block;
+}
+.uc-title {
+  font-family: var(--cinzel);
+  font-size: 18px;
+  color: var(--white);
+  margin-bottom: 10px;
+}
+.uc-desc {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* ── ANALYSIS TYPES ── */
+.analysis-wrap {
+  margin-top: 60px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.analysis-item {
+  border: 1px solid var(--border);
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.analysis-item:hover { border-color: var(--gold); background: var(--navy3); }
+.analysis-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+.analysis-text {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.analysis-text strong {
+  display: block;
+  color: var(--white);
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+/* ── CONTACT ── */
+.contact-section {
+  background: var(--navy2);
+  border-top: 1px solid var(--border);
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  margin-top: 60px;
+  align-items: start;
+}
+.contact-info { display: flex; flex-direction: column; gap: 28px; }
+.contact-item { display: flex; flex-direction: column; gap: 4px; }
+.contact-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.contact-value {
+  font-size: 15px;
+  color: var(--white);
+}
+.contact-value a { color: var(--white); text-decoration: none; transition: color 0.2s; }
+.contact-value a:hover { color: var(--gold2); }
+.contact-form { display: flex; flex-direction: column; gap: 14px; }
+.form-field { display: flex; flex-direction: column; gap: 6px; }
+.form-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.form-input, .form-textarea {
+  background: var(--navy3);
+  border: 1px solid var(--border);
+  color: var(--white);
+  padding: 12px 14px;
+  font-family: var(--body);
+  font-size: 14px;
+  outline: none;
+  transition: border 0.2s;
+  width: 100%;
+}
+.form-input:focus, .form-textarea:focus { border-color: var(--gold); }
+.form-textarea { resize: vertical; min-height: 120px; line-height: 1.5; }
+.form-submit {
+  background: var(--gold);
+  color: var(--navy);
+  border: none;
+  padding: 14px;
+  font-family: var(--cinzel);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+}
+.form-submit:hover { background: var(--gold2); }
+.social-links { display: flex; gap: 14px; margin-top: 8px; }
+.social-link {
+  width: 36px; height: 36px;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+.social-link:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 28px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.footer-brand {
+  font-family: var(--cinzel);
+  font-size: 13px;
+  color: var(--gold2);
+  letter-spacing: 1px;
+}
+.footer-copy {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+.footer-domain {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--dim);
+  letter-spacing: 0.5px;
+}
+
+/* ── DIVIDER ── */
+.gold-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0;
+  opacity: 0.3;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeup {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes scrollpulse {
+  0%, 100% { opacity: 0.3; }
+  50%       { opacity: 1; }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  nav { padding: 14px 20px; }
+  .nav-links { display: none; }
+  .platform-grid { grid-template-columns: 1fr; }
+  .usecases-grid { grid-template-columns: 1fr; }
+  .analysis-wrap { grid-template-columns: 1fr 1fr; }
+  .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+  footer { padding: 20px 24px; flex-direction: column; text-align: center; }
+}
+@media (max-width: 600px) {
+  .analysis-wrap { grid-template-columns: 1fr; }
+  .steps-wrap::before { left: 27px; }
+}
+
+/* ── SCROLL REVEAL ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-mark">🐊</div>
+    <span class="nav-logo-text">KEMNODE</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#platform">Platform</a></li>
+    <li><a href="#scutrace">Scutrace</a></li>
+    <li><a href="#iteruflo">Iteruflo</a></li>
+    <li><a href="#capabilities">Capabilities</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">GET IN TOUCH</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <p class="hero-eyebrow">Sobek Systems LLC &nbsp;·&nbsp; kemnode.com</p>
+  <h1 class="hero-title">KEM<span>NODE</span></h1>
+  <p class="hero-sub">The electrical systems field survey platform — from substation panel to ETAP model, without missing a node.</p>
+  <div class="hero-badges">
+    <span class="badge gold">Arc Flash</span>
+    <span class="badge">Short Circuit Analysis</span>
+    <span class="badge gold">Relay Coordination</span>
+    <span class="badge">Load Flow</span>
+    <span class="badge gold">One-Line Diagram</span>
+    <span class="badge">ETAP Ready</span>
+  </div>
+  <div class="hero-btns">
+    <a href="#scutrace" class="btn-primary">Explore Scutrace</a>
+    <a href="#contact" class="btn-outline">Request Demo</a>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>SCROLL</span>
+  </div>
+</section>
+
+<div class="gold-divider"></div>
+
+<!-- PLATFORM OVERVIEW -->
+<section id="platform">
+  <div class="container">
+    <p class="section-label reveal">The Platform</p>
+    <h2 class="section-title reveal">One platform. <span>Three layers.</span></h2>
+    <p class="section-body reveal">Kemnode is named for what it does — it maps every node in your electrical network. Like the ancient Egyptians who named their land Kemet after the black Nile silt that gave it life, Kemnode draws its identity from the network it reveals.</p>
+    <div class="platform-grid reveal">
+      <div class="platform-card">
+        <p class="card-number">01 · FIELD</p>
+        <span class="card-icon">🦎</span>
+        <h3 class="card-name">Scutrace</h3>
+        <p class="card-tagline">Scute + Trace · Field Collection</p>
+        <p class="card-desc">A mobile-first field survey app that guides subcontractors from source bus to end load — capturing every panel, cable, breaker, fuse, transformer, motor, and relay along the way. Named after the armored scales of a crocodile — the lattice that maps a network.</p>
+        <span class="card-status status-live">● AVAILABLE NOW</span>
+      </div>
+      <div class="platform-card">
+        <p class="card-number">02 · PIPELINE</p>
+        <span class="card-icon">🌊</span>
+        <h3 class="card-name">Iteruflo</h3>
+        <p class="card-tagline">Iteru + Flow · Data Pipeline</p>
+        <p class="card-desc">The data pipeline that flows Scutrace field data directly into ETAP-ready CSV import files. Named after Iteru — the ancient Egyptian word for the Nile — the river that carries everything from source to delta, just as Iteruflo carries your data from field to model.</p>
+        <span class="card-status status-soon">◈ IN DEVELOPMENT</span>
+      </div>
+      <div class="platform-card">
+        <p class="card-number">03 · FUTURE</p>
+        <span class="card-icon">⚡</span>
+        <h3 class="card-name">Kemnode Cloud</h3>
+        <p class="card-tagline">Platform · Collaboration</p>
+        <p class="card-desc">A cloud-based project management layer for multi-site surveys — team logins, project history, version control, and direct ETAP integration. Built for enterprise electrical consultants and OEMs deploying at scale across subcontractor networks.</p>
+        <span class="card-status status-future">◌ ROADMAP</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-divider"></div>
+
+<!-- SCUTRACE WALKTHROUGH -->
+<section id="scutrace" class="scutrace-section">
+  <div class="container">
+    <p class="section-label reveal">Scutrace · Field Collection</p>
+    <h2 class="section-title reveal">Collect every node. <span>Miss nothing.</span></h2>
+    <p class="section-body reveal">Scutrace guides your subcontractors through the electrical system source-to-load — structured forms, topology-aware data entry, and photo capture at every element. No spreadsheets. No missed panels. No re-surveys.</p>
+    <div class="steps-wrap">
+      <div class="step reveal">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h3 class="step-title">Define Source Buses</h3>
+          <p class="step-desc">Start at the utility transformer or generator — the electrical source. Add every MV switchgear, LV switchboard, MCC, and distribution board as a bus node. Scutrace builds the network from the top down, just like the Nile flows source to delta.</p>
+          <div class="step-tags">
+            <span class="step-tag">Utility Tie</span>
+            <span class="step-tag">Generator Bus</span>
+            <span class="step-tag">MV Switchgear</span>
+            <span class="step-tag">LV Switchboard</span>
+            <span class="step-tag">MCC</span>
+          </div>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h3 class="step-title">Trace Protection Devices</h3>
+          <p class="step-desc">For every outgoing feeder, capture the full protection stack — None, Switch, Fuse, CB, CB+Fuse, or Fuse+CB combinations. Full trip unit settings: LT/ST/Instant pickup, delay times, and ground fault settings captured per device.</p>
+          <div class="step-tags">
+            <span class="step-tag">ACB / MCCB / MCB</span>
+            <span class="step-tag">VCB / SF6</span>
+            <span class="step-tag">HRC / HH Fuse</span>
+            <span class="step-tag">Trip Settings</span>
+            <span class="step-tag">Incoming Main PD</span>
+          </div>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h3 class="step-title">Log Cables & Conductors</h3>
+          <p class="step-desc">Capture every cable run — size, material, insulation, conduit type, length, and ampacity. Supports single runs, parallel conductors, junction boxes, and lug-split configurations from a single protection device.</p>
+          <div class="step-tags">
+            <span class="step-tag">Single / Parallel</span>
+            <span class="step-tag">Junction Box</span>
+            <span class="step-tag">Lug Split</span>
+            <span class="step-tag">XLPE / PVC / EPR</span>
+            <span class="step-tag">Cu / Al</span>
+          </div>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h3 class="step-title">Capture Transformers & Loads</h3>
+          <p class="step-desc">Nameplate data for every transformer — kVA, primary/secondary voltages, Z%, X/R ratio, connection, cooling type, and tap position. Motors, static loads, VFD loads, and capacitor banks logged with FLA, LRA, starting method, and service factor.</p>
+          <div class="step-tags">
+            <span class="step-tag">2W Transformer</span>
+            <span class="step-tag">Induction Motor</span>
+            <span class="step-tag">VFD Load</span>
+            <span class="step-tag">Static Load</span>
+            <span class="step-tag">Cap Bank</span>
+          </div>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h3 class="step-title">Log Relays & Protection Settings</h3>
+          <p class="step-desc">CT/PT ratios, relay function, curve type, and full overcurrent settings — 51/50 pickup, TDS, 51G ground settings, and high-set pickups. Every relay anchored to its protected bus in the network model.</p>
+          <div class="step-tags">
+            <span class="step-tag">51 / 50 OC</span>
+            <span class="step-tag">51N Ground</span>
+            <span class="step-tag">87 Differential</span>
+            <span class="step-tag">IEC / IEEE Curves</span>
+            <span class="step-tag">CT / PT Ratio</span>
+          </div>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <h3 class="step-title">Tie Buses & Detect Loops</h3>
+          <p class="step-desc">Ring topologies, tie breakers, and bus couplers are captured with a dropdown tie-bus selector. Loop and ring connections are detected automatically and flagged in both the network view and printed report — no topology errors reach ETAP.</p>
+          <div class="step-tags">
+            <span class="step-tag">Ring / Looped</span>
+            <span class="step-tag">Tie Breaker</span>
+            <span class="step-tag">Bus Coupler</span>
+            <span class="step-tag">Loop Detection</span>
+          </div>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">7</div>
+        <div class="step-content">
+          <h3 class="step-title">Photo Documentation</h3>
+          <p class="step-desc">Attach nameplate photos, panel labels, cable tag images, and installation conditions directly to every element in the survey. Purple photo indicators on each card confirm documentation coverage. Export includes photo count per element.</p>
+          <div class="step-tags">
+            <span class="step-tag">Nameplate Photos</span>
+            <span class="step-tag">Per-Element</span>
+            <span class="step-tag">Mobile Camera</span>
+          </div>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">8</div>
+        <div class="step-content">
+          <h3 class="step-title">One-Line Diagram & Export</h3>
+          <p class="step-desc">Live SVG one-line diagram generated from entered data — buses, CBs, fuses, cables, transformers, motors, and relays rendered with IEC symbols. Pan and zoom. Print to PDF with full data tables and topology matrix. Export JSON for Iteruflo.</p>
+          <div class="step-tags">
+            <span class="step-tag">SVG One-Line</span>
+            <span class="step-tag">IEC Symbols</span>
+            <span class="step-tag">PDF Report</span>
+            <span class="step-tag">JSON Export</span>
+            <span class="step-tag">4 Languages</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-divider"></div>
+
+<!-- ITERUFLO PIPELINE -->
+<section id="iteruflo">
+  <div class="container">
+    <p class="section-label reveal">Iteruflo · Data Pipeline</p>
+    <h2 class="section-title reveal">From field JSON <span>to ETAP in seconds.</span></h2>
+    <p class="section-body reveal">Iteruflo is a Python-based pipeline — run it on any machine, no dependencies beyond the standard library. It reads your Scutrace JSON export and outputs structured CSV files in the exact order ETAP expects them, plus a Markdown topology report and connection matrix.</p>
+    <div class="pipeline-wrap reveal">
+      <div class="pipe-node highlight">
+        <span class="pipe-icon">🦎</span>
+        <span class="pipe-label">Scutrace</span>
+        <span class="pipe-sublabel">Field survey<br/>JSON export</span>
+      </div>
+      <div class="pipe-arrow"><div class="pipe-arrow-line"></div></div>
+      <div class="pipe-node highlight">
+        <span class="pipe-icon">🌊</span>
+        <span class="pipe-label">Iteruflo</span>
+        <span class="pipe-sublabel">Python pipeline<br/>iteruflo.py</span>
+      </div>
+      <div class="pipe-arrow"><div class="pipe-arrow-line"></div></div>
+      <div class="pipe-node">
+        <span class="pipe-icon">📋</span>
+        <span class="pipe-label">buses.csv</span>
+        <span class="pipe-sublabel">ETAP Bus<br/>elements</span>
+      </div>
+      <div class="pipe-arrow"><div class="pipe-arrow-line"></div></div>
+      <div class="pipe-node">
+        <span class="pipe-icon">⚡</span>
+        <span class="pipe-label">cb + fuse</span>
+        <span class="pipe-sublabel">Protection<br/>devices</span>
+      </div>
+      <div class="pipe-arrow"><div class="pipe-arrow-line"></div></div>
+      <div class="pipe-node">
+        <span class="pipe-icon">🔌</span>
+        <span class="pipe-label">cables.csv</span>
+        <span class="pipe-sublabel">Conductors<br/>& runs</span>
+      </div>
+      <div class="pipe-arrow"><div class="pipe-arrow-line"></div></div>
+      <div class="pipe-node">
+        <span class="pipe-icon">🔧</span>
+        <span class="pipe-label">tx + loads</span>
+        <span class="pipe-sublabel">Transformers<br/>& motors</span>
+      </div>
+      <div class="pipe-arrow"><div class="pipe-arrow-line"></div></div>
+      <div class="pipe-node">
+        <span class="pipe-icon">📐</span>
+        <span class="pipe-label">ETAP Model</span>
+        <span class="pipe-sublabel">Ready to run<br/>analysis</span>
+      </div>
+    </div>
+
+    <div class="analysis-wrap reveal">
+      <div class="analysis-item">
+        <div class="analysis-dot"></div>
+        <div class="analysis-text"><strong>Arc Flash Analysis</strong>Incident energy, arc flash boundary, PPE category per bus</div>
+      </div>
+      <div class="analysis-item">
+        <div class="analysis-dot"></div>
+        <div class="analysis-text"><strong>Short Circuit Study</strong>3-phase, L-L, L-G, and L-L-G fault currents at every node</div>
+      </div>
+      <div class="analysis-item">
+        <div class="analysis-dot"></div>
+        <div class="analysis-text"><strong>Relay Coordination</strong>TCC curves, pickup settings, time-dial coordination across feeders</div>
+      </div>
+      <div class="analysis-item">
+        <div class="analysis-dot"></div>
+        <div class="analysis-text"><strong>Load Flow</strong>Bus voltages, branch currents, power factor, and loading percentages</div>
+      </div>
+      <div class="analysis-item">
+        <div class="analysis-dot"></div>
+        <div class="analysis-text"><strong>Breaker Coordination</strong>Selectivity verification, upstream/downstream coordination checks</div>
+      </div>
+      <div class="analysis-item">
+        <div class="analysis-dot"></div>
+        <div class="analysis-text"><strong>Ground Fault Coordination</strong>51N/51G relay settings, zero-sequence network analysis</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-divider"></div>
+
+<!-- USE CASES -->
+<section id="capabilities">
+  <div class="container">
+    <p class="section-label reveal">Who It's For</p>
+    <h2 class="section-title reveal">Built for the field. <span>Designed for the model.</span></h2>
+    <p class="section-body reveal">Kemnode bridges the gap between subcontractors who trace cables and engineers who build ETAP models — eliminating the translation layer that loses data, costs time, and causes re-surveys.</p>
+    <div class="usecases-grid reveal">
+      <div class="usecase-card">
+        <span class="uc-icon">🏗️</span>
+        <h3 class="uc-title">Electrical Consultants</h3>
+        <p class="uc-desc">Send Scutrace to subcontractors on any site. Receive structured, ETAP-ready data instead of handwritten sheets. Build your power systems model in hours instead of days. Run arc flash, short circuit, and relay coordination studies with confidence in the underlying data.</p>
+      </div>
+      <div class="usecase-card">
+        <span class="uc-icon">🏭</span>
+        <h3 class="uc-title">OEMs & System Integrators</h3>
+        <p class="uc-desc">Deploy Kemnode across your subcontractor network as a standardized data collection tool. Enforce consistent data formats, required fields, and photo documentation across every site survey. Integrate with your existing ETAP workflow through Iteruflo's CSV pipeline.</p>
+      </div>
+      <div class="usecase-card">
+        <span class="uc-icon">⚙️</span>
+        <h3 class="uc-title">Industrial Facilities</h3>
+        <p class="uc-desc">Document your existing electrical infrastructure for compliance studies, expansion planning, or insurance requirements. Kemnode creates a living record of your power system — every bus, every feeder, every protection device — with photo evidence and topology verification.</p>
+      </div>
+      <div class="usecase-card">
+        <span class="uc-icon">🌍</span>
+        <h3 class="uc-title">International Subcontractors</h3>
+        <p class="uc-desc">Scutrace supports English, Polish, German, and French — with more languages planned. Subcontractors work in their native language while the data exports in a standardized format understood by every ETAP engineer. No translation errors. No lost context.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-divider"></div>
+
+<!-- CONTACT -->
+<section id="contact" class="contact-section">
+  <div class="container">
+    <p class="section-label reveal">Contact</p>
+    <h2 class="section-title reveal">Ready to talk. <span>Let's connect.</span></h2>
+    <p class="section-body reveal">Interested in Kemnode for your next project, a licensing arrangement, or a technical demo? Reach out directly. Kemnode is developed by Sobek Systems LLC — a premier electrical engineering firm based in Indianapolis, IN.</p>
+    <div class="contact-grid reveal">
+      <div class="contact-info">
+        <div class="contact-item">
+          <span class="contact-label">Company</span>
+          <span class="contact-value">Sobek Systems LLC</span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">Location</span>
+          <span class="contact-value">Indianapolis, Indiana</span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">Phone</span>
+          <span class="contact-value"><a href="tel:+17653365920">(765) 336-5920</a></span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">Website</span>
+          <span class="contact-value"><a href="https://sobeksystems.com" target="_blank">sobeksystems.com</a></span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">Platform</span>
+          <span class="contact-value"><a href="https://kemnode.com">kemnode.com</a></span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">Follow</span>
+          <div class="social-links">
+            <a href="https://x.com/SobekSystems" target="_blank" class="social-link" title="X / Twitter">𝕏</a>
+            <a href="https://instagram.com/sobeksystems" target="_blank" class="social-link" title="Instagram">📷</a>
+            <a href="https://tiktok.com/@sobeksystems" target="_blank" class="social-link" title="TikTok">▶</a>
+          </div>
+        </div>
+      </div>
+      <div>
+        <form class="contact-form" onsubmit="handleSubmit(event)">
+          <div class="form-field">
+            <label class="form-label">Name</label>
+            <input class="form-input" type="text" placeholder="Your name" required/>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" placeholder="your@email.com" required/>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Company</label>
+            <input class="form-input" type="text" placeholder="Your company or organization"/>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Message</label>
+            <textarea class="form-textarea" placeholder="Tell us about your project, site, or question..." required></textarea>
+          </div>
+          <button type="submit" class="form-submit">SEND MESSAGE →</button>
+          <p id="form-msg" style="font-family:var(--mono);font-size:11px;color:var(--gold);display:none;margin-top:8px;text-align:center;"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-brand">🐊 KEMNODE</span>
+  <span class="footer-copy">© 2025 Sobek Systems LLC · All Rights Reserved · kemnode.com</span>
+  <span class="footer-domain">Indianapolis, IN</span>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Stagger children of revealed parents
+document.querySelectorAll('.platform-grid, .steps-wrap, .usecases-grid, .analysis-wrap').forEach(parent => {
+  parent.querySelectorAll('.platform-card, .step, .usecase-card, .analysis-item').forEach((child, i) => {
+    child.style.transitionDelay = (i * 0.08) + 's';
+  });
+});
+
+// Form submit mock
+function handleSubmit(e) {
+  e.preventDefault();
+  const msg = document.getElementById('form-msg');
+  msg.style.display = 'block';
+  msg.textContent = '✓ Message received. We will be in touch shortly.';
+  e.target.reset();
+  setTimeout(() => { msg.style.display = 'none'; }, 4000);
+}
+
+// Nav active state
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  nav.style.borderBottomColor = window.scrollY > 50
+    ? 'rgba(201,168,76,0.25)'
+    : 'rgba(201,168,76,0.15)';
+});
+</script>
+</body>
+</html>
